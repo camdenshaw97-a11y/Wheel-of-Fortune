@@ -6,6 +6,18 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.2 · November 26, 2026 (Thanksgiving)
+
+**207 new puzzles and a holiday pack**
+- **Holidays & Family** (new pack, 60 puzzles): TURKEY WITH ALL THE TRIMMINGS, GOBBLE TILL YOU
+  WOBBLE, THE KIDS' TABLE, BREAKING THE WISHBONE, THE DESIGNATED DISHWASHER.
+- **More in every other pack**: Classic +31 (100), Food & Drink +16, Before & After +14 (TURKEY LEG
+  WARMERS, SWEET POTATO HEAD), What Are You Doing? +11, Fun & Games +12, Show Biz +15, Rhyme Time
+  +14, On the Map +14 (a few San Diego ones), Late Night +20.
+- 459 puzzles in all (it was 252). Every one is checked to fit the board, and none repeats an
+  old puzzle.
+- Late Night is still the only pack for grown-ups, and still off until you switch it on.
+
 ## 1.1 · October 17, 2026
 
 **Fixes from the first play test**

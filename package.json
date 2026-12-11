@@ -1,6 +1,6 @@
 {
   "name": "friend-wheel",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "description": "A spin-the-wheel word-puzzle party game: the board and the wheel on the TV, every phone spins, calls letters and solves.",
   "main": "server.js",
   "private": true,

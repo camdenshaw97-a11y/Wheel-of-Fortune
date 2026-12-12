@@ -7,6 +7,7 @@
  */
 process.env.RESTORE_WINDOW_MS = '600000';
 process.env.SPEED_UP = '8';
+process.env.ADMIN_PIN = 'test-pin-4826';   // a made-up PIN for this test only
 const WebSocket = require('ws');
 const Board = require('../board');
 const BANK = require('../puzzles');
@@ -70,6 +71,11 @@ async function main() {
   ann.send({ t: 'h', a: 'settings', rounds: 4 });
   await wait(80);
   check('a player cannot change settings when there is a host', tv.state.settings.rounds === 3);
+  host.send({ t: 'h', a: 'settings', rounds: 7 });
+  check('any number of rounds: 7', await tv.until(s => s.settings.rounds === 7));
+  for (const r of [0, 11, 2.5, '3']) host.send({ t: 'h', a: 'settings', rounds: r });
+  await wait(80);
+  check('rounds outside 1 to 10, or not a whole number, are refused', tv.state.settings.rounds === 7 && tv.state.roundsMin === 1 && tv.state.roundsMax === 10);
   host.send({ t: 'h', a: 'settings', rounds: 2, letterSecs: 10, packs: BANK.packs.map(p => p.id), useCustom: false });
   check('settings applied', await host.until(s => s.settings.rounds === 2 && s.settings.letterSecs === 10 && s.settings.packs.length === BANK.packs.length));
 
@@ -261,6 +267,28 @@ async function main() {
   late.send({ t: 'play', on: true });
   check('a brand-new phone can jump in mid-game', await tv.until(s => s.players.length === 5 && s.fx.some(e => e.type === 'joined' && e.name === 'DEE')));
   late.close();
+
+  // ---- admin controls: a player unlocks them with the PIN and keeps playing
+  check('the admin link shows when a PIN is set', ben.state.adminReady === true && !ben.state.me.admin);
+  ben.send({ t: 'h', a: 'skipTurn' });
+  ben.send({ t: 'adminPin', pin: '0000' });
+  check('a wrong PIN is refused', await ben.until((s, l) => l.adminNo && l.adminNo.msg === 'Wrong PIN.'));
+  check('and gives no admin', !ben.state.me.admin && !ben.state.adminView);
+  ben.send({ t: 'adminPin', pin: 'test-pin-4826' });
+  check('the right PIN unlocks admin', await ben.until((s, l) => l.adminOk && s.me.admin && s.adminView));
+  check('an admin is still playing and never sees the answer', ben.state.me.playing && !ben.state.hostView && !JSON.stringify(ben.state).includes('"answer":"'));
+  ben.send({ t: 'h', a: 'adjust', id: id(cal), field: 'total', delta: 1000 });
+  const calWas = tv.state.game.total[id(cal)];
+  check('an admin can fix a score', await tv.until(s => s.game.total[id(cal)] === calWas + 1000 || s.game.total[id(cal)] >= 1000));
+  ben.send({ t: 'adminOff' });
+  check('admin can be locked again', await ben.until(s => !s.me.admin));
+  ben.send({ t: 'h', a: 'endGame' });
+  await wait(80);
+  check('a locked admin has no host tools', tv.state.phase !== 'gameOver');
+  ben.send({ t: 'adminPin', pin: 'test-pin-4826' });
+  await ben.until(s => s.me.admin);
+  ben.send({ t: 'h', a: 'endGame' });
+  check('an admin can skip to the final scores', await tv.until(s => s.phase === 'gameOver'));
 
   for (const s of [tv, host, ...ps]) s.close();
   server.close();

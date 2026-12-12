@@ -6,6 +6,24 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.5 · December 12, 2026
+
+**The wheel**
+- A new wheel: a dark rim with a gold edge and a ring of marquee bulbs that chase while it spins, glossy wedges with a foil top prize, gold dividers, brass pegs, and a jewelled hub. The TV adds a fixed shine on top, so it looks lit from above.
+- A real flapper: the pointer is now a red flapper on a gold pin. Every peg pushes it aside and it snaps back, chattering at speed and clacking hard as the wheel crawls. Phones have the same flapper on the spin pad.
+- Real spin physics: the wheel slows hard at first (drag), then rolls to a stop (friction), and the flapper nudges it back a hair against the last peg. It still always lands where the server says.
+- The peg sound follows the speed: a light chatter when it's flying, a heavier clack with a low thud as it stops.
+
+**Setup**
+- **Any number of rounds**, from 1 to 10. Quick picks are 2, 3, 4 and 5; **Any #** opens a picker for the rest.
+
+**Admin controls**
+- A small **Admin** link at the bottom of every phone, unlocked with a PIN set on the server (`ADMIN_PIN` on Render, never in the code). An admin keeps playing and gets the host's tools (undo, skip turn, nobody gets it, count it as solved, fix a score, give the turn, remove a player, skip to the final scores, end the game) and the lobby setup, but never sees the answer. Wrong tries are limited. The link stays hidden until the PIN is set.
+
+**Fixes**
+- Phones: the toss-up screen now fits a small phone (375×667) without scrolling: the BUZZ button and the spin pad size themselves to the screen's height.
+- TV: the "go to …" line under the QR code was cut off with the long game address. It now shows the full address on its own line.
+
 ## 1.4 · December 11, 2026
 
 **Phones**

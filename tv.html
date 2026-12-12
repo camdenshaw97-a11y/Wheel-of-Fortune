@@ -51,9 +51,9 @@
   #lobby .head { position: absolute; left: 0; right: 0; top: 34px; text-align: center; }
   #lobby .join { position: absolute; left: 70px; top: 200px; width: 760px; height: 720px; padding: 30px 44px; box-sizing: border-box; text-align: center; animation: riseIn .5s cubic-bezier(.2, .9, .3, 1) backwards; }
   #lobby .join h3 { font: 400 46px var(--display); color: var(--gold); margin: 0 0 6px; letter-spacing: .04em; }
-  #lobby .join .qrbig { display: block; width: 340px; height: 340px; margin: 8px auto 16px; padding: 14px; box-sizing: border-box; background: #fff; border-radius: 14px; box-shadow: 0 0 0 5px #120538, 0 14px 30px #0008; }
-  #lobby .join .or { font: 600 28px var(--text); color: #e6dcff; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #lobby .join .or b { color: #fff; }
+  #lobby .join .qrbig { display: block; width: 320px; height: 320px; margin: 6px auto 12px; padding: 14px; box-sizing: border-box; background: #fff; border-radius: 14px; box-shadow: 0 0 0 5px #120538, 0 14px 30px #0008; }
+  #lobby .join .or { font: 600 24px/1.25 var(--text); color: #e6dcff; margin-bottom: 2px; }
+  #lobby .join .or b { display: block; color: #fff; font: 700 30px/1.2 var(--text); margin: 2px 0 4px; overflow-wrap: anywhere; }
   #lobby .code { display: flex; gap: 12px; justify-content: center; margin: 14px 0 0; }
   #lobby .code span { animation: tileIn .45s cubic-bezier(.3, 1.3, .5, 1) .3s backwards; width: 108px; height: 128px; display: flex; align-items: center; justify-content: center; font: 800 96px/1 var(--letter); color: #111; background: #fff; border-radius: 6px; box-shadow: 0 0 0 5px var(--frame), 0 0 0 8px #3150d8, inset 0 -6px 0 #0001; }
   #lobby .code span:nth-child(2) { animation-delay: .38s; } #lobby .code span:nth-child(3) { animation-delay: .46s; } #lobby .code span:nth-child(4) { animation-delay: .54s; }
@@ -153,9 +153,16 @@
   #wheelBox.big { transform: translate(-480px, -690px) scale(.96); }
   #wheel { position: absolute; inset: 0; will-change: transform; }
   #wheel svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 20px 40px #000c); }
-  #pointer { position: absolute; left: 50%; top: -30px; width: 0; height: 0; margin-left: -30px; border-left: 30px solid transparent; border-right: 30px solid transparent; border-top: 62px solid #fff; z-index: 2; filter: drop-shadow(0 4px 0 #120538) drop-shadow(0 6px 10px #000a); }
-  #pointer.tick { animation: flap .08s ease-out; }
-  @keyframes flap { 50% { transform: rotate(-14deg); } }
+  #pointer { position: absolute; left: 50%; top: -26px; width: 96px; height: 120px; margin-left: -48px; z-index: 2; transform-origin: 50% 13.3%; filter: drop-shadow(0 8px 10px #000b); }
+  #pointer svg { display: block; width: 100%; height: 100%; }
+  /* a fixed shine over the turning wheel, so it reads as glossy and lit from above */
+  #wheelBox::after { content: ''; position: absolute; inset: 3%; border-radius: 50%; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse 60% 38% at 38% 20%, #ffffff40, #ffffff00 70%), radial-gradient(circle at 50% 50%, #0000 60%, #0003 100%); }
+  /* the marquee bulbs on the rim chase while the wheel is up */
+  #wheel .bulb { transition: opacity .2s; }
+  #wheelBox.big #wheel .bulb { animation: bulbs .5s steps(1) infinite; }
+  #wheelBox.big #wheel .bulb.b2 { animation-delay: .25s; }
+  @keyframes bulbs { 50% { opacity: .25; } }
   #spinName { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 40px/1 var(--display); letter-spacing: .06em; color: #fff; text-shadow: 0 3px 0 #000; white-space: nowrap; display: none; z-index: 3; }
   #wheelBox.big #spinName { display: none; }
 
@@ -234,7 +241,7 @@
     <div class="join box">
       <h3>Scan to join</h3>
       <img class="qrbig" id="qr" alt="QR code to join">
-      <div class="or">or go to <b id="joinUrl"></b> and enter</div>
+      <div class="or">or go to <b id="joinUrl"></b>and enter this code</div>
       <div class="code" id="codeBig"></div>
     </div>
     <div class="pods box"><h4 id="podHead">PLAYERS</h4><ul id="podList"></ul></div>
@@ -467,7 +474,7 @@
       : '<b>NO HOST? NO PROBLEM</b><span>The game runs itself. ' + (s.players.length ? esc(s.players[0].name) + ' (the captain) starts it.' : 'The first player to join starts it.') + '</span>';
     var st = s.settings;
     var packs = s.packs.filter(function (p) { return st.packs.indexOf(p.id) >= 0; }).map(function (p) { return p.name; }).join(', ');
-    $('#lobbyNote').textContent = st.rounds + ' rounds, each with a toss-up' + (st.bonus ? ', then the bonus round' : '') + '. Puzzles: ' + (packs || 'Classic') +
+    $('#lobbyNote').textContent = F.plural(st.rounds, 'round') + ', each with a toss-up' + (st.bonus ? ', then the bonus round' : '') + '. Puzzles: ' + (packs || 'Classic') +
       (st.useCustom && s.customCount ? ', plus ' + F.plural(s.customCount, 'of your own', 'of your own') : '') + '. Letter clock: ' + (st.letterSecs ? st.letterSecs + ' seconds' : 'off') + '.';
   }
 
@@ -530,9 +537,9 @@
   }
 
   var wheelKey = null, wheelBigTimer = null;
-  var spin = F.spinner($('#wheel'), function () {
-    sfx.peg();
-    var p = $('#pointer'); p.classList.remove('tick'); void p.offsetWidth; p.classList.add('tick');
+  $('#pointer').innerHTML = F.flapperSvg();
+  var spin = F.spinner($('#wheel'), function (speed) { sfx.peg(speed); }, function (bend) {
+    $('#pointer').style.transform = bend ? 'rotate(' + (-bend * 26).toFixed(2) + 'deg)' : '';
   });
   function paintWheel(g, phase) {
     var w = g.wheel, k = w.kind + '|' + w.wedges.join(',');

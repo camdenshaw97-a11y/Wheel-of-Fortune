@@ -51,7 +51,9 @@ const TOSS_GRACE_MS = 5000;               // once every letter is up, this long 
 const TOSS_ANSWER_SECS = 15;              // to type a toss-up answer after buzzing
 const SOLVE_SECS = 45;                    // to type a solve
 const LETTER_CHOICES = [0, 10, 15, 20];   // the clock for calling a letter after a spin (0 = no clock)
-const ROUND_CHOICES = [2, 3, 4];
+const ROUND_CHOICES = [2, 3, 4, 5];       // quick picks; any whole number from ROUNDS_MIN to ROUNDS_MAX works
+const ROUNDS_MIN = 1, ROUNDS_MAX = 10;
+const okRounds = n => Number.isInteger(n) && n >= ROUNDS_MIN && n <= ROUNDS_MAX;
 const BONUS_GIVEN = 'RSTLNE';
 const BONUS_SECS = 10;
 const BONUS_PICK_SECS = 60;
@@ -63,6 +65,17 @@ const IDLE_SKIP_MS = 20000;               // a player whose phone dropped mid-tu
 const MAX_PLAYERS = 8;
 const SPEED = Number(process.env.SPEED_UP) || 1;   // tests run the clocks faster
 const ROOM_IDLE_MS = 6 * 60 * 60 * 1000;
+
+// Admin controls on a player's phone are unlocked with a PIN. It is set on the server (Render:
+// Environment, ADMIN_PIN) and never written into the code. With no ADMIN_PIN set, they stay locked.
+// An admin keeps playing: they get the host's fixes, but never see the answer.
+const ADMIN_PIN_HASH = process.env.ADMIN_PIN ? crypto.createHash('sha256').update(String(process.env.ADMIN_PIN).trim()).digest() : null;
+const PIN_TRIES = 5, PIN_LOCK_MS = 60 * 1000, ROOM_PIN_TRIES = 20, ROOM_PIN_LOCK_MS = 10 * 60 * 1000;
+function pinMatches(pin) {
+  if (!ADMIN_PIN_HASH) return false;
+  const h = crypto.createHash('sha256').update(String(pin == null ? '' : pin).trim()).digest();
+  return crypto.timingSafeEqual(h, ADMIN_PIN_HASH);
+}
 
 // The wheels. 24 wedges each; 'BK' is Bankrupt, 'LT' is Lose a Turn.
 const WHEELS = {
@@ -288,7 +301,7 @@ const captainId = room => (hostOn(room) ? null : contestants(room)[0] || null);
 function packRoom(room, lean) {
   const data = {
     v: BACKUP_V, at: Date.now(), code: room.code, adminToken: room.adminToken,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, isHost: p.isHost })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin })),
     order: room.order, hostId: room.hostId, settings: room.settings, custom: room.custom, used: [...room.used],
     game: room.game, history: lean ? [] : room.history, fxSeq: room.fxSeq
   };
@@ -338,7 +351,7 @@ function restoreRoom(blob, code, token, idle) {
     game: d.game, history: d.history || [], fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null
   };
   const hold = Date.now() + SEAT_HOLD_MS;
-  for (const p of d.players) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, isHost: p.isHost, connected: false, ws: null, hold, goneAt: Date.now() + SEAT_HOLD_MS });
+  for (const p of d.players) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin, connected: false, ws: null, hold, goneAt: Date.now() + SEAT_HOLD_MS });
   const g = room.game;
   if (g && g.clock) {
     // The clock stood still while the server was away: give it back its time, plus a moment to reconnect.
@@ -901,7 +914,7 @@ function freshClock(room) {
 
 function hostAction(room, p, m) {
   const g = room.game;
-  const isHost = p.isHost, isCaptain = captainId(room) === p.id;
+  const isHost = p.isHost || !!p.admin, isCaptain = captainId(room) === p.id;
   if (!isHost && !isCaptain) return;
   // Lobby and between-games controls: the host, or the captain when there is no host.
   switch (m.a) {
@@ -910,7 +923,7 @@ function hostAction(room, p, m) {
       if (g) return;
       if (typeof m.useCustom === 'boolean') room.settings.useCustom = m.useCustom;
       if (typeof m.bonus === 'boolean') room.settings.bonus = m.bonus;
-      if (ROUND_CHOICES.includes(m.rounds)) room.settings.rounds = m.rounds;
+      if (okRounds(m.rounds)) room.settings.rounds = m.rounds;
       if (LETTER_CHOICES.includes(m.letterSecs)) room.settings.letterSecs = m.letterSecs;
       if (Array.isArray(m.packs)) room.settings.packs = packIds().filter(id => m.packs.includes(id));
       return;
@@ -994,7 +1007,7 @@ function publicState(room) {
     settings: room.settings,
     packs: BANK.packs.map(p => ({ id: p.id, name: p.name, blurb: p.blurb, adult: !!p.adult, count: p.count })),
     customCount: room.custom.puzzles.length,
-    maxPlayers: MAX_PLAYERS, roundChoices: ROUND_CHOICES, letterChoices: LETTER_CHOICES,
+    maxPlayers: MAX_PLAYERS, roundChoices: ROUND_CHOICES, roundsMin: ROUNDS_MIN, roundsMax: ROUNDS_MAX, letterChoices: LETTER_CHOICES,
     vowelCost: VOWEL_COST, bonusGiven: BONUS_GIVEN,
     fx: room.fx,
     game: null
@@ -1034,6 +1047,8 @@ function stateFor(room, pub, p) {
   const playing = room.order.includes(p.id);
   s.me = { id: p.id, name: p.name, isHost: p.isHost, isCaptain: pub.captain === p.id, playing };
   if (p.isHost) s.hostView = { canUndo: room.history.length > 0, answer: g && g.puz ? g.puz.text : null, custom: room.custom };
+  if (p.admin) { s.me.admin = true; s.adminView = { canUndo: room.history.length > 0 }; }
+  s.adminReady = !!ADMIN_PIN_HASH;
   if (g && playing) {
     s.me.total = g.total[p.id];
     s.me.bank = g.bank[p.id];
@@ -1192,6 +1207,24 @@ function onMessage(ws, m) {
   const p = room.players.get(ws.pid);
   if (!p) return;
   const g = room.game;
+
+  /* ---- unlocking admin controls with the PIN ---- */
+  if (m.t === 'adminPin') {
+    const now = Date.now();
+    room.pinFails = (room.pinFails || []).filter(t => now - t < ROOM_PIN_LOCK_MS);
+    if (!ADMIN_PIN_HASH) return send(ws, { t: 'adminNo', msg: 'Admin controls aren’t set up on this server yet.' });
+    if (p.pinLockUntil && now < p.pinLockUntil) return send(ws, { t: 'adminNo', msg: 'Too many wrong tries. Wait a minute.' });
+    if (room.pinFails.length >= ROOM_PIN_TRIES) return send(ws, { t: 'adminNo', msg: 'Too many wrong tries in this game. Wait ten minutes.' });
+    if (!pinMatches(m.pin)) {
+      room.pinFails.push(now); p.pinFails = (p.pinFails || 0) + 1;
+      if (p.pinFails >= PIN_TRIES) { p.pinFails = 0; p.pinLockUntil = now + PIN_LOCK_MS; }
+      return send(ws, { t: 'adminNo', msg: 'Wrong PIN.' });
+    }
+    p.admin = true; p.pinFails = 0;
+    pushAll(room);
+    return send(ws, { t: 'adminOk' });
+  }
+  if (m.t === 'adminOff') { p.admin = false; return pushAll(room); }
 
   switch (m.t) {
     case 'play':                                   // join the game as a player (any time), or step out between games

@@ -112,10 +112,11 @@
   .clock.hot i { background: #ff6a60; }
 
   /* the spin pad: swipe across the wheel */
-  .pad { position: relative; width: min(78vw, 330px); aspect-ratio: 1; margin: 22px auto 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .pad { position: relative; width: min(78vw, 330px, 44vh); aspect-ratio: 1; margin: 22px auto 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
   .pad .whl { position: absolute; inset: 0; border-radius: 50%; }
   .pad .whl svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 22px #000c); }
-  .pad .ptr { position: absolute; left: 50%; top: -14px; margin-left: -16px; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 32px solid #fff; z-index: 2; filter: drop-shadow(0 3px 0 #120538); }
+  .pad .ptr { position: absolute; left: 50%; top: -20px; width: 38px; height: 48px; margin-left: -19px; z-index: 2; transform-origin: 50% 13.3%; filter: drop-shadow(0 3px 4px #000a); pointer-events: none; }
+  .pad .ptr svg { display: block; width: 100%; height: 100%; }
   .pad .hint { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font: 400 18px var(--display); letter-spacing: .1em; background: #120538; color: #fff; padding: 7px 14px 4px; border-radius: 999px; white-space: nowrap; box-shadow: 0 0 0 2px var(--gold); pointer-events: none; }
   .pad.live .hint { animation: hint 1.6s ease-in-out infinite; }
   @keyframes hint { 50% { transform: translate(-50%, -4px); } }
@@ -139,7 +140,7 @@
   .tries span { font: 700 13px var(--text); padding: 4px 10px; border-radius: 999px; background: #7a1512; text-decoration: line-through; }
 
   /* the toss-up buzzer */
-  .buzz { display: block; width: min(76vw, 300px); aspect-ratio: 1; margin: 22px auto 6px; border-radius: 50%; border: 0; font: 400 52px var(--display); letter-spacing: .05em; color: #fff; background: radial-gradient(circle at 40% 30%, #ff8a80, #e8352b 45%, #9b120b); box-shadow: 0 12px 0 #5a0905, 0 0 0 8px #ffffff22, 0 24px 40px #0009; transition: transform .07s, box-shadow .07s; touch-action: manipulation; }
+  .buzz { display: block; width: min(76vw, 300px, 36vh); aspect-ratio: 1; margin: max(10px, min(22px, 2vh)) auto 6px; border-radius: 50%; border: 0; font: 400 52px var(--display); letter-spacing: .05em; color: #fff; background: radial-gradient(circle at 40% 30%, #ff8a80, #e8352b 45%, #9b120b); box-shadow: 0 12px 0 #5a0905, 0 0 0 8px #ffffff22, 0 24px 40px #0009; transition: transform .07s, box-shadow .07s; touch-action: manipulation; }
   .buzz.down, .buzz:active { transform: translateY(9px); box-shadow: 0 3px 0 #5a0905, 0 0 0 8px #ffffff22; }
   .buzz:disabled { filter: grayscale(.9) brightness(.6); }
 
@@ -179,6 +180,23 @@
   .menu { position: fixed; inset: 0; z-index: 80; background: #13063ff2; overflow: auto; padding: max(14px, env(safe-area-inset-top)) 12px 30px; animation: vIn .25s ease-out; }
   .menu.out { animation: popOut .2s ease-in forwards; }
   .menu .in { max-width: 560px; margin: 0 auto; }
+  /* small pop-ups: the admin PIN, any number of rounds */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 90; background: #07021acc; display: flex; align-items: flex-end; justify-content: center; animation: vIn .2s ease-out; }
+  .sheet { width: min(480px, 100%); box-sizing: border-box; background: linear-gradient(#2a1078, #1a0850); border-radius: 22px 22px 0 0; padding: 16px 16px max(20px, env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px #000a, inset 0 2px 0 #ffffff22; }
+  @media (min-height: 560px) and (min-width: 520px) { .sheet-wrap { align-items: center; } .sheet { border-radius: 22px; } }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .sheet-head h3 { margin: 0; font: 400 26px/1.1 var(--display); letter-spacing: .03em; color: var(--gold); }
+  .sheet-x { border: 0; background: #ffffff1a; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; }
+  .sheet-p { color: #d3c6ff; font-size: 15px; line-height: 1.4; margin: 0 0 12px; }
+  .sheet .picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .sheet .picks button { border: 0; border-radius: 12px; height: 46px; background: #ffffff1a; color: #fff; font: 400 24px var(--display); }
+  .sheet .picks button.on { background: linear-gradient(#ffe27a, #f2b01e); color: #2a1800; }
+  .sheet .lbl { display: block; color: #d3c6ff; font-size: 14px; font-weight: 700; }
+  .sheet input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; height: 54px; border-radius: 14px; border: 2px solid #ffffff33; background: #0d0430; color: #fff; font: 700 24px var(--text); text-align: center; outline: none; }
+  .sheet input:focus { border-color: var(--gold); }
+  .sheet input.pin { letter-spacing: .4em; }
+  .sheet .err { color: #ff8a80; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; text-align: center; }
+  .link.admin { margin-top: 22px; opacity: .8; }
 </style>
 </head>
 <body>
@@ -367,6 +385,11 @@
           codeIn.value = keep.code; if (keep.name) nameIn.value = keep.name; joinReady(); waited = false;
         } else backToJoin(typed || S ? m.msg : '');
       } else toast(m.msg);
+    } else if (m.t === 'adminOk') {
+      closeSheet(); toast('Admin controls unlocked. Tap Admin any time.');
+      if (S && S.game) openMenu();
+    } else if (m.t === 'adminNo') {
+      var pe = $('#sheetErr'); if (pe) { pe.textContent = m.msg; F.shake($('#sheetIn')); } else toast(m.msg);
     } else if (m.t === 'left') {
       if (conn && m.replaced) { conn.stop(); conn = null; }
       backToJoin(m.kicked ? 'You were removed from the game.' : m.replaced ? 'This game was opened on another device or tab.' : '');
@@ -399,8 +422,8 @@
 
   /* ------------------------------------------------------------ lobby */
   function renderLobby() {
-    var runs = me.isHost || me.isCaptain;
-    var h = '<div class="bar"><span>ROOM <b>' + esc(S.code) + '</b></span><span>' + esc(me.name) + (me.isHost ? ' · HOST' : me.isCaptain ? ' · CAPTAIN' : me.playing ? ' · PLAYER' : '') + '</span></div>';
+    var runs = me.isHost || me.isCaptain || me.admin;
+    var h = '<div class="bar"><span>ROOM <b>' + esc(S.code) + '</b></span><span>' + esc(me.name) + (me.isHost ? ' · HOST' : me.admin ? ' · ADMIN' : me.isCaptain ? ' · CAPTAIN' : me.playing ? ' · PLAYER' : '') + '</span></div>';
     h += '<div class="card' + (me.playing ? ' mine' : '') + '" data-key="players"><h3><span>PLAYERS</span><small>' + S.players.length + ' OF ' + S.maxPlayers + '</small></h3><div class="who">' +
       (S.players.length ? S.players.map(function (p, i) { return '<span class="' + (p.id === me.id ? 'me' : '') + (p.on ? '' : ' off') + '"><i style="background:' + COLORS[i % 8][0] + '"></i>' + esc(p.name) + '</span>'; }).join('') : '<em>Nobody yet</em>') + '</div>';
     if (!me.playing && !me.isHost) h += '<button class="btn gold" data-a="play">I’m playing</button>';
@@ -415,7 +438,9 @@
     if (runs) {
       var st = S.settings;
       h += '<div class="card" data-key="setup"><h3><span>SETUP</span>' + (me.isCaptain ? '<small>YOU’RE THE CAPTAIN</small>' : '') + '</h3>';
-      h += '<div class="label">ROUNDS</div><div class="seg">' + S.roundChoices.map(function (v) { return '<button data-a="rounds" data-v="' + v + '" class="' + (st.rounds === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div>';
+      var odd = S.roundChoices.indexOf(st.rounds) < 0;
+      h += '<div class="label">ROUNDS</div><div class="seg">' + S.roundChoices.map(function (v) { return '<button data-a="rounds" data-v="' + v + '" class="' + (st.rounds === v ? 'on' : '') + '">' + v + '</button>'; }).join('') +
+        '<button data-a="roundsAny" class="' + (odd ? 'on' : '') + '">' + (odd ? st.rounds : 'Any #') + '</button></div>';
       h += '<div class="label">LETTER CLOCK · AFTER A SPIN</div><div class="seg">' + S.letterChoices.map(function (v) { return '<button data-a="secs" data-v="' + v + '" class="' + (st.letterSecs === v ? 'on' : '') + '">' + (v ? v + 's' : 'Off') + '</button>'; }).join('') + '</div>';
       h += '<div class="toggle" style="margin-top:6px"><div>Bonus round<small>The leader spins for an envelope and solves one more</small></div><button class="sw ' + (st.bonus ? 'on' : '') + '" data-a="bonus"></button></div>';
       h += '<div class="toggle"><div>Play my puzzles first<small>' + (S.customCount ? F.plural(S.customCount, 'puzzle') + ' written' : 'None written yet') + '</small></div><button class="sw ' + (st.useCustom ? 'on' : '') + '" data-a="useCustom"></button></div>';
@@ -430,8 +455,9 @@
         S.players.filter(function (p) { return p.id !== me.id; }).map(function (p) { return '<span>' + esc(p.name) + '<button data-a="kick" data-id="' + p.id + '">×</button></span>'; }).join('') + '</div></div>';
       var ready = S.players.length > 0;
       h += '<button class="btn gold big' + (ready ? ' glow' : '') + '" data-a="start"' + (ready ? '' : ' disabled') + '>Start the game</button>';
-      h += '<p class="note">' + (ready ? (S.players.length === 1 ? 'Works with one, but it’s better with friends.' : st.rounds + ' rounds, each opened by a toss-up.') : 'Need at least one player.') + '</p>';
+      h += '<p class="note">' + (ready ? (S.players.length === 1 ? 'Works with one, but it’s better with friends.' : F.plural(st.rounds, 'round') + ', each opened by a toss-up.') : 'Need at least one player.') + '</p>';
     } else h += '<p class="note">' + (S.host ? 'Waiting for ' + esc(S.host.name) + ' to start the game.' : S.captain ? 'Waiting for ' + esc(pname(S.captain)) + ' to start the game.' : 'Waiting for players.') + '</p>';
+    h += adminLink();
     h += '<a class="link" href="#" data-a="leave">Leave the game</a>';
     F.morph($('#lobby'), h);
   }
@@ -448,6 +474,8 @@
     else if (a === 'bonus') H('settings', { bonus: !S.settings.bonus });
     else if (a === 'useCustom') H('settings', { useCustom: !S.settings.useCustom });
     else if (a === 'rounds') H('settings', { rounds: Number(b.dataset.v) });
+    else if (a === 'roundsAny') roundsSheet();
+    else if (a === 'admin') adminTap();
     else if (a === 'secs') H('settings', { letterSecs: Number(b.dataset.v) });
     else if (a === 'pack') { var packs = S.settings.packs.slice(); var i = packs.indexOf(b.dataset.id); if (i >= 0) packs.splice(i, 1); else packs.push(b.dataset.id); H('settings', { packs: packs }); }
     else if (a === 'kick') { if (confirm('Remove ' + pname(b.dataset.id) + ' from the game?')) H('kick', { id: b.dataset.id }); }
@@ -456,6 +484,47 @@
   function openEditor() {
     editorOpen = true;
     F.openEditor({ custom: F.savedCustom(), onChange: function (c) { H('custom', { custom: c }); }, onClose: function () { editorOpen = false; } });
+  }
+
+  /* ------------------------------------------------- pop-up sheets */
+  // A small pop-up with its own form. Tapping the backdrop, ✕ or Escape closes it.
+  function openSheet(title, body, onSubmit) {
+    closeSheet();
+    var w = document.createElement('div'); w.className = 'sheet-wrap'; w.id = 'sheet';
+    w.innerHTML = '<form class="sheet" autocomplete="off" novalidate><div class="sheet-head"><h3>' + esc(title) + '</h3><button type="button" class="sheet-x" data-x="1" aria-label="Close">✕</button></div>' + body + '<p class="err" id="sheetErr"></p></form>';
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('[data-x]')) closeSheet(); });
+    w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); onSubmit(w); });
+    document.body.appendChild(w);
+    var inp = w.querySelector('input'); if (inp) setTimeout(function () { inp.focus(); inp.select(); }, 60);
+    return w;
+  }
+  function closeSheet() { var w = $('#sheet'); if (w) w.remove(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  // Rounds: the quick picks, or any whole number the captain types.
+  function roundsSheet() {
+    var lo = S.roundsMin || 1, hi = S.roundsMax || 10;
+    var w = openSheet('How many rounds?', '<div class="picks">' + Array.apply(null, Array(hi - lo + 1)).map(function (_, i) { var v = lo + i; return '<button type="button" data-v="' + v + '" class="' + (S.settings.rounds === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<label class="lbl">Or type a number from ' + lo + ' to ' + hi + '<input id="sheetIn" type="number" inputmode="numeric" pattern="[0-9]*" min="' + lo + '" max="' + hi + '" value="' + S.settings.rounds + '"></label>' +
+      '<button class="btn gold" type="submit">Play this many</button>', function () { go(Number($('#sheetIn').value)); });
+    function go(v) {
+      if (!(v >= lo && v <= hi && Math.floor(v) === v)) { $('#sheetErr').textContent = 'Pick a whole number from ' + lo + ' to ' + hi + '.'; F.shake($('#sheetIn')); return; }
+      H('settings', { rounds: v }); closeSheet();
+    }
+    w.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) go(Number(b.dataset.v)); });
+  }
+
+  // Admin controls: a player unlocks them with the PIN and keeps playing. They get the host's
+  // fixes (undo, skip, scores, remove a player) but never see the answer.
+  function adminLink() {
+    if (me.isHost || (!S.adminReady && !me.admin)) return '';
+    return '<a class="link admin" href="#" data-a="admin" data-key="adminlink">' + (me.admin ? 'Admin controls' : 'Admin') + '</a>';
+  }
+  function adminTap() {
+    if (me.admin) { if (S.game) openMenu(); else toast('You’re the admin. The setup above is yours to change.'); return; }
+    openSheet('Admin controls', '<p class="sheet-p">Enter the admin PIN to fix scores, undo, skip a turn or remove a player. You keep playing.</p>' +
+      '<input id="sheetIn" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="Admin PIN" placeholder="PIN">' +
+      '<button class="btn gold" type="submit">Unlock</button>', function () { var v = $('#sheetIn').value.trim(); if (v) send({ t: 'adminPin', pin: v }); });
   }
 
   /* ------------------------------------------------------------- play */
@@ -487,7 +556,7 @@
       '<button class="btn green" data-a="guess">' + esc(btn) + '</button>' + (extra || '') + '</div>';
   }
   function padHtml(hint) {
-    return '<div class="pad live" data-key="pad" id="pad"><div class="ptr"></div><div class="whl" data-live id="padWheel"></div><div class="hint">' + esc(hint) + '</div></div>';
+    return '<div class="pad live" data-key="pad" id="pad"><div class="ptr" data-live>' + F.flapperSvg() + '</div><div class="whl" data-live id="padWheel"></div><div class="hint">' + esc(hint) + '</div></div>';
   }
 
   function renderPlay(has) {
@@ -545,6 +614,7 @@
     else if (ph === 'gameOver') main = endBlock(g);
     h += '<div data-key="main-' + ph + (ui.vowels ? 'v' : '') + '">' + main + '</div>';
     if (ph !== 'gameOver') h += boardBlock(g);
+    if (me.playing) h += adminLink();
     F.morph($('#play'), h);
     afterPaint(g, ph);
     bigMoments(has, g);
@@ -569,7 +639,7 @@
     var w = $('#padWheel');
     if (w) {
       var k = g.wheel.kind + '|' + g.wheel.wedges.join(',');
-      if (w.getAttribute('data-k') !== k) { w.setAttribute('data-k', k); w.innerHTML = F.wheelSvg(g.wheel.wedges, g.wheel.kind === 'bonus' ? 'bonus' : null); padSpin = F.spinner(w, function () { sfx.peg(); }); padKey = null; }
+      if (w.getAttribute('data-k') !== k) { w.setAttribute('data-k', k); w.innerHTML = F.wheelSvg(g.wheel.wedges, g.wheel.kind === 'bonus' ? 'bonus' : null); padSpin = F.spinner(w, function (sp) { sfx.peg(sp); }, function (bend) { var p = document.querySelector('#pad .ptr'); if (p) p.style.transform = bend ? 'rotate(' + (-bend * 26).toFixed(1) + 'deg)' : ''; }); padKey = null; }
       if (!dragging) padSpin.sync(g.wheel);
       $('#pad').classList.toggle('off', ph === 'spinning' || ph === 'bonusSpinning');
       $('#pad').classList.toggle('live', ph === 'turn' || ph === 'bonusSpin');
@@ -635,6 +705,7 @@
     else if (a === 'again') H('lobby');
     else if (a === 'joinplay') send({ t: 'play', on: true });
     else if (a === 'behost') send({ t: 'host', on: true });
+    else if (a === 'admin') { e.preventDefault(); adminTap(); }
   });
   function submitGuess() {
     var si = $('#solveIn'); if (!si) return;
@@ -747,6 +818,11 @@
       var b = e.target.closest('[data-a]'); if (!b) return;
       var a = b.dataset.a;
       if (a === 'close') closeMenu();
+      else if (a === 'undo') H('undo');
+      else if (a === 'skipTurn') H('skipTurn');
+      else if (a === 'nobody') { if (confirm('Give up on this puzzle? Nobody wins it.')) H('nobody'); }
+      else if (a === 'solveFor') { if (confirm('Count it as solved for ' + pname(b.dataset.id) + '?')) H('solveFor', { id: b.dataset.id }); }
+      else if (a === 'adminOff') { send({ t: 'adminOff' }); closeMenu(); }
       else if (a === 'adj') H('adjust', { id: b.dataset.id, field: b.dataset.f, delta: Number(b.dataset.d) });
       else if (a === 'give') { H('giveTurn', { id: b.dataset.id }); closeMenu(); }
       else if (a === 'kick') { if (confirm('Remove ' + pname(b.dataset.id) + ' from the game?')) H('kick', { id: b.dataset.id }); }
@@ -758,18 +834,31 @@
   }
   function renderMenu() {
     var root = $('#menuIn'); if (!root || !S || !S.game) { closeMenu(true); return; }
-    var g = S.game;
-    var h = '<div class="bar"><span><b>HOST MENU</b></span><button class="btn sm" data-a="close" style="width:auto;margin:0;padding:8px 18px 6px">Done</button></div>';
+    var g = S.game, ph = S.phase, adm = me.admin && !me.isHost;
+    if (!me.isHost && !me.admin) { closeMenu(true); return; }
+    var h = '<div class="bar"><span><b>' + (adm ? 'ADMIN' : 'HOST MENU') + '</b></span><button class="btn sm" data-a="close" style="width:auto;margin:0;padding:8px 18px 6px">Done</button></div>';
+    if (adm) {
+      var av = S.adminView || {}, live = g.kind === 'round' && ['turn', 'call', 'solve', 'pause'].indexOf(ph) >= 0;
+      h += '<div class="card" data-key="m-fix"><h3><span>FIX THINGS</span></h3><div class="hgrid">' +
+        '<button class="btn sm" data-a="undo"' + (av.canUndo ? '' : ' disabled') + '>Undo</button>' +
+        '<button class="btn sm" data-a="skipTurn"' + (live ? '' : ' disabled') + '>Skip turn</button>' +
+        '<button class="btn sm red" data-a="nobody"' + (live || (g.kind === 'toss' && ['toss', 'tossAnswer'].indexOf(ph) >= 0) ? '' : ' disabled') + '>Nobody gets it</button></div>';
+      var canCount = (g.kind === 'round' && ['turn', 'call', 'solve', 'pause', 'lighting'].indexOf(ph) >= 0) || (g.kind === 'toss' && ['toss', 'tossAnswer'].indexOf(ph) >= 0) || (g.kind === 'bonus' && ph === 'bonusSolve');
+      if (canCount) h += '<div class="label">A TYPO THE GAME DIDN’T TAKE? COUNT IT AS SOLVED FOR</div><div class="who">' +
+        S.players.filter(function (p) { return g.kind !== 'bonus' || p.id === g.bonus.pid; }).map(function (p) { return '<span><button data-a="solveFor" data-id="' + p.id + '" style="width:auto;border-radius:999px;padding:0 10px;height:28px;background:#2bbd6e">' + esc(p.name) + '</button></span>'; }).join('') + '</div>';
+      h += '</div>';
+    }
     h += '<div class="card" data-key="m-scores"><h3><span>FIX A SCORE</span><small>ROUND · TOTAL</small></h3>' + S.players.map(function (p) {
       return '<div class="adj" data-key="a' + p.id + '"><span>' + esc(p.name) + '</span>' +
         '<button data-a="adj" data-id="' + p.id + '" data-f="bank" data-d="-250">−</button><b>' + money(g.bank[p.id] || 0) + '</b><button data-a="adj" data-id="' + p.id + '" data-f="bank" data-d="250">+</button>' +
         '<button data-a="adj" data-id="' + p.id + '" data-f="total" data-d="-1000">−</button><b>' + money(g.total[p.id] || 0) + '</b><button data-a="adj" data-id="' + p.id + '" data-f="total" data-d="1000">+</button></div>';
     }).join('') + '<p class="note">Round money moves by $250, totals by $1,000.</p></div>';
     if (g.kind === 'round') h += '<div class="card" data-key="m-give"><h3><span>GIVE THE TURN TO</span></h3><div class="who">' + S.players.map(function (p) { return '<span><button data-a="give" data-id="' + p.id + '" style="width:auto;border-radius:999px;padding:0 10px;height:28px;background:' + (g.control === p.id ? '#ffcc33;color:#2a1800' : '#5a2fd6') + '">' + esc(p.name) + '</button></span>'; }).join('') + '</div></div>';
-    h += '<div class="card" data-key="m-players"><h3><span>REMOVE A PLAYER</span></h3><div class="who">' + S.players.map(function (p) { return '<span>' + esc(p.name) + '<button data-a="kick" data-id="' + p.id + '">×</button></span>'; }).join('') + '</div></div>';
-    if (S.players.length < S.maxPlayers) h += '<div class="card" data-key="m-play"><h3><span>WANT TO PLAY?</span></h3><p class="note" style="text-align:left;margin-top:0">Stop hosting and join the game at $0. The game keeps running on its own.</p><button class="btn gold" data-a="joinplay">Join as a player</button></div>';
+    if (S.players.some(function (p) { return p.id !== me.id; })) h += '<div class="card" data-key="m-players"><h3><span>REMOVE A PLAYER</span></h3><div class="who">' + S.players.filter(function (p) { return p.id !== me.id; }).map(function (p) { return '<span>' + esc(p.name) + '<button data-a="kick" data-id="' + p.id + '">×</button></span>'; }).join('') + '</div></div>';
+    if (!adm && S.players.length < S.maxPlayers) h += '<div class="card" data-key="m-play"><h3><span>WANT TO PLAY?</span></h3><p class="note" style="text-align:left;margin-top:0">Stop hosting and join the game at $0. The game keeps running on its own.</p><button class="btn gold" data-a="joinplay">Join as a player</button></div>';
     h += '<button class="btn" data-a="endGame">Skip to the final scores</button>';
     h += '<button class="btn red" data-a="lobby">End the game</button>';
+    if (adm) h += '<button class="btn ghost sm" data-a="adminOff">Lock admin controls</button>';
     F.morph(root, h);
   }
   function closeMenu(now) {

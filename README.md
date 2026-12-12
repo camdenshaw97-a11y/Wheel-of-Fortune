@@ -45,7 +45,7 @@ optional.
 
 ## Setup (host or captain, in the lobby)
 
-- **Rounds:** 2, 3 or 4.
+- **Rounds:** any number from 1 to 10. Tap 2, 3, 4 or 5, or **Any #** for the rest.
 - **Letter clock:** after a spin, how long you have to call a letter (10, 15 or 20 seconds, or
   off). Typing a solve always gets 45 seconds; a toss-up answer gets 15.
 - **Bonus round:** on or off.
@@ -69,6 +69,15 @@ The host doesn't play. Their phone shows the answer, and:
 
 Without a host the game still runs itself: if a player's phone drops in the middle of their
 turn, the game moves on after 20 seconds.
+
+## Admin controls
+
+Every phone has a small **Admin** link at the bottom, unlocked with a PIN. Set the PIN on the
+server as the `ADMIN_PIN` environment variable (on Render: the service's Environment tab). It is
+never stored in the code. With no `ADMIN_PIN` set, the link doesn't show. An admin keeps playing
+and gets the host's tools (undo, skip turn, nobody gets it, count it as solved, fix a score, give
+the turn, remove a player, skip to the final scores, end the game) and can change the setup in the
+lobby, but never sees the answer. Five wrong tries locks that phone out for a minute.
 
 ## If the server restarts mid-game
 

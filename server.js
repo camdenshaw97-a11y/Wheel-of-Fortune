@@ -18,6 +18,7 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 const BANK = require('./puzzles');
 const Board = require('./board');
+const Profiles = require('./profiles');
 
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
@@ -301,7 +302,7 @@ const captainId = room => (hostOn(room) ? null : contestants(room)[0] || null);
 function packRoom(room, lean) {
   const data = {
     v: BACKUP_V, at: Date.now(), code: room.code, adminToken: room.adminToken,
-    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin })),
+    players: [...room.players.values()].map(p => ({ id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin, gnp: p.gnp || '' })),
     order: room.order, hostId: room.hostId, settings: room.settings, custom: room.custom, used: [...room.used],
     game: room.game, history: lean ? [] : room.history, fxSeq: room.fxSeq
   };
@@ -351,7 +352,7 @@ function restoreRoom(blob, code, token, idle) {
     game: d.game, history: d.history || [], fx: [], fxSeq: (d.fxSeq || 0) + 50, timer: null
   };
   const hold = Date.now() + SEAT_HOLD_MS;
-  for (const p of d.players) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin, connected: false, ws: null, hold, goneAt: Date.now() + SEAT_HOLD_MS });
+  for (const p of d.players) room.players.set(p.id, { id: p.id, token: p.token, name: p.name, isHost: p.isHost, admin: !!p.admin, gnp: p.gnp || '', connected: false, ws: null, hold, goneAt: Date.now() + SEAT_HOLD_MS });
   const g = room.game;
   if (g && g.clock) {
     // The clock stood still while the server was away: give it back its time, plus a moment to reconnect.
@@ -522,7 +523,7 @@ function startGame(room) {
     total, bank, control: null, starter: null, drawn: [],
     puz: null, open: [], called: [],
     wheel: { kind: 'w1', angle: crypto.randomInt(360), from: 0, at: 0, dur: 0, idx: null },
-    toss: null, last: null, clock: null, bonus: null, winner: null, stats: {}, solvedBy: null
+    toss: null, last: null, clock: null, bonus: null, winner: null, stats: {}, solvedBy: null, gid: rid()
   };
   room.game.wheel.from = room.game.wheel.angle;
   fx(room, 'start');
@@ -883,6 +884,23 @@ function endGame(room) {
   for (const id of ids) top = Math.max(top, g.total[id]);
   g.winner = top > 0 ? ids.filter(id => g.total[id] === top) : [];
   fx(room, 'win', { names: g.winner.map(id => pname(room, id)), tie: g.winner.length > 1 });
+  reportProfiles(room);
+}
+// Save the game to the stats of contestants who played as their Game Night profile (not a host).
+// Saved once per game, even if the host undoes past the end and finishes it again.
+function reportProfiles(room) {
+  const g = room.game;
+  if (!g || (g.gid && room.reported === g.gid)) return;
+  room.reported = g.gid || true;
+  const ids = contestants(room), total = id => g.total[id] || 0;
+  Profiles.report({
+    game: 'wheel', room: room.code, kind: 'versus', bots: false, humans: ids.length, meta: { rounds: g.rounds },
+    players: ids.map(id => {
+      const p = room.players.get(id), st = (g.stats && g.stats[id]) || {};
+      return { gnp: p && p.gnp, won: g.winner.includes(id), score: total(id), place: 1 + ids.filter(x => total(x) > total(id)).length,
+        stats: { cash: total(id), solves: st.solves || 0, tosses: st.tosses || 0, letters: st.hits || 0, bankrupts: st.bankrupts || 0, best_spin: st.best || 0 } };
+    })
+  });
 }
 
 /* -------- a phone dropped out in the middle of its turn */
@@ -1182,6 +1200,7 @@ function onMessage(ws, m) {
       p = { id: rid(6), token: rid(), name, isHost: false, connected: true, ws: null };
       room.players.set(p.id, p);
     }
+    p.gnp = Profiles.token(m.gnp) || p.gnp || '';
     attach(ws, room, p);
     send(ws, { t: 'joined', code: room.code, token: p.token, id: p.id });
     return pushAll(room);
@@ -1191,6 +1210,7 @@ function onMessage(ws, m) {
     const room = rooms.get(clean(m.code, 4).toUpperCase());
     const p = room && [...room.players.values()].find(x => x.token === m.token);
     if (!p) return send(ws, { t: 'error', code: 'noroom', msg: 'That game has ended.', wait: !room && justStarted() });
+    if (Profiles.token(m.gnp)) p.gnp = Profiles.token(m.gnp);
     attach(ws, room, p);
     send(ws, { t: 'joined', code: room.code, token: p.token, id: p.id });
     return pushAll(room);

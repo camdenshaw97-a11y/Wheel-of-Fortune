@@ -50,7 +50,7 @@ optional.
   off). Typing a solve always gets 45 seconds; a toss-up answer gets 15.
 - **Bonus round:** on or off.
 - **Puzzle packs:** Classic, Food & Drink, Before & After, What Are You Doing?, Fun & Games,
-  Show Biz, Rhyme Time, On the Map, Holidays & Family, and an adults-only Late Night pack. Switch on any mix.
+  Show Biz, Rhyme Time, On the Map, Holidays & Family, Black Pack, and an adults-only Late Night pack. Switch on any mix.
 - **No repeats:** a puzzle doesn't come back until every other one in the packs you have on has
   been played. The TV remembers what it has shown.
 - **Write puzzles** (lobby, or **My puzzles** on the TV): a category and a puzzle each, with a

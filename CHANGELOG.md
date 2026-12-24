@@ -6,6 +6,11 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.9 · December 23, 2026
+
+- **Black Pack** (new pack, 64 puzzles): FIXING A PLATE TO GO, WE GOT FOOD AT HOME, PLASTIC ON THE GOOD COUCH. Food, family, church, hair, music, TV and sayings, with just a little history. It is written to be funny and playable for the whole table, whoever is sitting at it.
+- Like every pack except Classic, it is off until you switch it on.
+
 ## 1.8 · December 19, 2026
 
 - **Phones only.** No TV needed any more. On the join screen, type your name and tap **No TV? Start a phones-only game**: that phone starts the room and joins it, and everyone else joins with its code as usual.

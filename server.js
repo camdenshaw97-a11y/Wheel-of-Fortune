@@ -23,7 +23,7 @@ const Profiles = require('./profiles');
 const PORT = process.env.PORT || 3000;
 const PUB = __dirname;
 // Only the page files are ever handed to a browser: the puzzles and the server code stay here.
-const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'phones.js', 'board.js', 'editor.js', 'style.css', 'anton.woff2', 'lobby.mp3']);
+const PAGE_FILES = new Set(['index.html', 'tv.html', 'common.js', 'guide.js', 'phones.js', 'board.js', 'editor.js', 'style.css', 'anton.woff2', 'lobby.mp3']);
 // Walkthrough videos get unlisted pages of their own (none yet). See Friend Jeopardy for how.
 const PROMOS = {};
 const MIME = {
@@ -35,7 +35,7 @@ const MIME = {
 // A fingerprint of the pages as they are right now, so a screen left open across an update reloads itself.
 const BUILD = (() => {
   const h = crypto.createHash('sha1');
-  for (const f of ['index.html', 'tv.html', 'common.js', 'phones.js', 'board.js', 'editor.js', 'style.css']) {
+  for (const f of ['index.html', 'tv.html', 'common.js', 'guide.js', 'phones.js', 'board.js', 'editor.js', 'style.css']) {
     try { h.update(fs.readFileSync(path.join(PUB, f))); } catch (e) { /* missing file: nothing to add */ }
   }
   return h.digest('hex').slice(0, 12);

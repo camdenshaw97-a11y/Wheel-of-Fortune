@@ -422,7 +422,7 @@
     } else if (m.t === 'state') {
       if (!S) busy(null);
       var fresh = freshFx(m.s);
-      S = m.s;
+      S = m.s; window.__S = S;
       if (S.used) F.store.set('whl.used', S.used);
       render(fresh);
     }
@@ -809,5 +809,6 @@
   });
 })();
 </script>
+<script src="/guide.js" data-id="wheel" data-host="may"></script>
 </body>
 </html>

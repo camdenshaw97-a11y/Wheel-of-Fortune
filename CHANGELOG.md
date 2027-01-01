@@ -6,6 +6,11 @@ glance which version a screen is running.
 
 Times are Pacific.
 
+## 1.12 · January 1, 2027
+
+- The launcher's "Manage running games" panel can now watch this game: with the admin PIN it opens the TV's
+  view of a room, without sound and without any controls. A watcher doesn't count as a TV or a player.
+
 ## 1.11 · January 1, 2027
 
 - Game Night's launcher can now end a game that was left running. With the admin PIN, its "Manage running
